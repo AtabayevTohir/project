@@ -11,31 +11,36 @@ $('year').innerHTML = [0, 1, 2, 3].map(() => `<i><span>${[...'0123456789'].map(d
 const YEARS = [2021, 2022, 2023, 2024, 2025, 2026, 2029], evs = [...$('evs').children]; let yr = -1;
 const setYear = k => { if (k === yr) return; yr = k; [...String(YEARS[k])].forEach((d, i) => $('year').children[i].firstChild.style.transform = `translateY(-${d}em)`); evs.forEach((e, i) => e.classList.toggle('on', i === k)) }; setYear(0);
 
-const tasks = [['Chapter 5 essay', 'English', 1], ['Problem set 4', 'Calculus', 3], ['Lab report', 'Physics', 6]];
-const say = (t, me) => { const p = document.createElement('p'); p.textContent = t; if (me) p.className = 'me'; $('msgs').append(p); while ($('msgs').children.length > 5) $('msgs').firstChild.remove() };
-const days = n => n + (n === 1 ? ' day left' : ' days left'); let done = 0;
-$('keys').onclick = e => { const b = e.target.closest('button'); if (!b) return; const t = b.textContent; say(t, 1); setTimeout(() => { if (t === 'My tasks') say(tasks.length ? 'Your pending tasks:\n' + tasks.map((x, i) => `${i + 1}. ${x[0]} (${x[1]}), ${days(x[2])}`).join('\n') : 'No pending tasks. You’re all caught up.'); else if (t === 'Report') say(`Done: ${done}\nPending: ${tasks.length}`); else if (t === 'Mark done') { const x = tasks.shift(); if (x) { done++; say(`Marked “${x[0]}” as done.`) } else say('No pending tasks. You’re all caught up.') } else { const s = tasks.filter(x => x[2] <= 2); say('Good morning! ' + (s.length ? 'Due within 2 days:\n' + s.map(x => x[0]).join('\n') : 'Nothing is due in the next 2 days.')) } }, 350) };
 $('copy').onclick = () => navigator.clipboard.writeText('tohiratabayev7@gmail.com').then(() => $('said').textContent = 'Email copied', () => $('said').textContent = 'Copy didn’t work. Select the address above.');
 if (!still) new IntersectionObserver((es, o) => es.forEach(e => { if (!e.isIntersecting) return; o.disconnect(); const t0 = performance.now(), f = n => { const q = clamp((n - t0) / 1600); $('count').textContent = Math.round(300 * (1 - (1 - q) ** 4)) + 'K'; if (q < 1) requestAnimationFrame(f) }; requestAnimationFrame(f) }), { threshold: .5 }).observe($('count'));
 
 /* ---- scroll state ---- */
-const secs = [...document.querySelectorAll('[data-s]')].map(e => ({ e, k: e.dataset.s })), solids = [...document.querySelectorAll('.solid')], P = {}, cards = [...document.querySelectorAll('.card')];
-const lede = $('lede'); lede.style.cssText = ''; 
+const secs = [...document.querySelectorAll('[data-s]')].map(e => ({ e, k: e.dataset.s, r: {}, in: 0 })), solids = [...document.querySelectorAll('.solid')].map(e => ({ e, r: {} })), P = {}, cards = [...document.querySelectorAll('.card')], nav = document.querySelector('nav');
+const lede = $('lede'); lede.style.cssText = 'top:auto;bottom:calc(90vh + clamp(24px,5vh,48px))';
 let vh = innerHeight;
-const scrollUI = () => {
-  vh = innerHeight; for (const s of secs) { const r = s.e.getBoundingClientRect(); s.r = r; P[s.k] = clamp(-r.top / Math.max(1, r.height - vh)); s.in = clamp((vh - r.top) / vh) }
-  const h = -secs[0].r.top / vh; $('name').style.transform = still ? '' : `translateY(${h * 10}vh)`; $('me').style.transform = `translateX(-49%)` + (still ? '' : ` translateY(${h * 5}vh) scale(${1 + clamp(h, 0, 2) * .07})`); lede.style.top = 'auto'; lede.style.bottom = `calc(90vh + clamp(24px,5vh,48px))`; lede.style.opacity = clamp(1 - h * 2.4); secs[0].e.style.setProperty('--h', clamp(1 - h * 1.6));
+// Positions are measured once per layout, not on every frame.
+const measure = () => { vh = innerHeight; for (const s of [...secs, ...solids]) { const r = s.e.getBoundingClientRect(); s.t = r.top + scrollY; s.h = r.height } };
+const scrollUI = y => {
+  for (const s of secs) { s.r = { top: s.t - y, height: s.h }; P[s.k] = clamp(-s.r.top / Math.max(1, s.h - vh)); s.in = clamp((vh - s.r.top) / vh) }
+  for (const s of solids) s.r = { top: s.t - y, bottom: s.t - y + s.h };
+  const h = -secs[0].r.top / vh; $('name').style.transform = still ? '' : `translateY(${h * 10}vh)`; $('me').style.transform = `translateX(-49%)` + (still ? '' : ` translateY(${h * 5}vh) scale(${1 + clamp(h, 0, 2) * .07})`); lede.style.opacity = clamp(1 - h * 2.4); secs[0].e.style.setProperty('--h', clamp(1 - h * 1.6));
   words.forEach((w, i) => w.style.setProperty('--o', still ? 1 : .16 + .84 * clamp(P.say * 1.45 * words.length - i)));
   const g = ease(span(P.portal, .06, .42)), v = phone(); const z = mix(v ? .46 : .25, 1, g); $('win').style.transform = `scale(${z})`; $('win').style.borderRadius = `${mix(16, 0, g) / z}px`;
   const sh = v ? 0 : g * 42; $('tl').style.transform = v ? `translateY(${-g * 40}vh)` : `translateX(${-sh}vw)`; $('tr').style.transform = v ? `translateY(${g * 40}vh)` : `translateX(${sh}vw)`;
   const k = P.portal < .6 ? 0 : P.portal < .8 ? 1 : 2; shots.forEach((s, i) => s.style.opacity = i === k ? 1 : 0); if ($('ct').textContent !== caps[k][0]) { $('ct').textContent = caps[k][0]; $('cp').textContent = caps[k][1] }
-  cards.forEach((c, i) => { const n = cards[i + 1]; if (!n || still || innerWidth <= 860) { c.style.transform = ''; return } const q = clamp(1 - (n.getBoundingClientRect().top - 90) / (vh * .8)); c.style.transform = `scale(${1 - q * .06})` });
+  const made = solids[0].r, ct = solids[1].r.top;
+  if (made.top < vh && made.bottom > 0) cards.forEach((c, i) => { const n = cards[i + 1]; if (!n || still || innerWidth <= 860) { c.style.transform = ''; return } const q = clamp(1 - (n.getBoundingClientRect().top - 90) / (vh * .8)); c.style.transform = `scale(${1 - q * .06})` });
   $('track').style.transform = `translateX(${-ease3(P.jobs) * 200}vw)`; setYear(Math.min(6, Math.floor(P.story * 7.001)));
-  let dark = 1; for (const s of solids) { const r = s.getBoundingClientRect(); if (r.top < 36 && r.bottom > 36 && s.classList.contains('made')) dark = 0 } const nav = document.querySelector('nav'), m = solids[0].getBoundingClientRect(); nav.style.color = dark ? '' : 'var(--k)'; const ct = $('contact').getBoundingClientRect().top; nav.classList.toggle('off', ct > 40 && ct < vh * .95 || ct < -40 || !dark && (phone() ? m.top < -60 : m.bottom < vh - 10));
+  const light = made.top < 36 && made.bottom > 36; nav.style.color = light ? 'var(--k)' : '';
+  nav.classList.toggle('off', ct > 40 && ct < vh * .95 || ct < -40 || light && (phone() ? made.top < -60 : made.bottom < vh - 10));
 };
 // Three stops with a pause on each
 const ease3 = p => p < .5 ? ease(span(p, .14, .4)) / 2 : .5 + ease(span(p, .6, .86)) / 2;
-addEventListener('scroll', scrollUI, { passive: true }); addEventListener('resize', scrollUI); scrollUI();
+// Follow the scroll with a little inertia, once per frame. Mouse wheels jump in steps; this glides between them.
+let sy = scrollY, shown = -1, clock = 0; measure(); scrollUI(sy);
+const relayout = () => { measure(); shown = -1 }; addEventListener('resize', relayout); new ResizeObserver(relayout).observe(document.querySelector('main')); document.fonts.ready.then(relayout);
+const glide = now => { requestAnimationFrame(glide); const dt = Math.min(.05, (now - clock) / 1000); clock = now; const d = scrollY - sy; sy = still || Math.abs(d) < .3 || Math.abs(d) > vh * 2 ? scrollY : sy + d * (1 - Math.exp(-dt * 13)); if (Math.abs(sy - shown) > .05) { shown = sy; scrollUI(sy) } };
+requestAnimationFrame(glide); shots.forEach(i => i.decode?.().catch(() => {}));
 
 /* ---- the chess set ---- */
 const small = Math.min(innerWidth, innerHeight) < 700; let S; try { S = makeScene($('c'), small) } catch (e) { console.log('3D is not available', e) }
@@ -53,6 +58,7 @@ if (S) {
     play: p => phone() ? [[0, 19, 13], [0, 0, .9], Math.atan(Math.max(.235 / cam.aspect, .32)) * 360 / Math.PI] : [[-1.6, 11.2, 9.2], [-1.6, 0, -.05], 35],
   };
   const setups = { hero: 'full', say: 'full', portal: 'full', jobs: 'rook', story: 'pawn', play: 'puzzle' };
+  const differs = (a, b) => a.length !== b.length || a.some((v, i) => Math.abs(v - b[i]) > 1e-4);
   const eye = new T.Vector3(...pose.hero(0)[0]), look = new T.Vector3(...pose.hero(0)[1]); let fov = 27, mx = 0, my = 0, tx = 0, ty = 0;
   addEventListener('pointermove', e => { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1 }, { passive: true });
   const target = (g, mode) => { // where a piece belongs right now: [x, y, z] or null when it is off the board
@@ -82,12 +88,12 @@ if (S) {
   const aim = e => { ray.setFromCamera(new T.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / $('c').clientHeight * 2), cam); const m = ray.intersectObjects(all.filter(g => g.visible), true)[0]; if (m) { let g = m.object; while (!g.userData.id) g = g.parent; if (pz[g.userData.id]) return pz[g.userData.id] } if (!ray.ray.intersectPlane(plane, hit) || Math.abs(hit.x) > 4 || Math.abs(hit.z) > 4) return null; return name(clamp(Math.floor(hit.x) + .5, -3.5, 3.5), clamp(Math.floor(hit.z) + .5, -3.5, 3.5)) };
   $('board').addEventListener('click', e => { if (solved || e.target.closest('a,button')) return; const s = aim(e), id = s && occ()[s]; if (pick && legal.includes(s)) return go(pick, s); if (id && id[0] === 'w') { pick = id; legal = moves(id); $('hint').textContent = 'Now click one of the lit squares.' } else { pick = null; legal = []; $('hint').textContent = 'You’re ivory. Click a piece, then click where it goes.' } });
 
-  let W = 0, Hh = 0; const size = () => { const c = $('c'); W = c.clientWidth; Hh = c.clientHeight; gl.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.6 : 1.75)); gl.setSize(W, Hh, false); cam.aspect = W / Hh; dirty = 1 }; let dirty = 1; new ResizeObserver(size).observe($('c')); size();
+  let W = 0, Hh = 0, ratio = Math.min(devicePixelRatio || 1, small ? 1.5 : 1.6), slow = 0, count = 0, seen = [], cast = []; const size = () => { const c = $('c'); W = c.clientWidth; Hh = c.clientHeight; gl.setPixelRatio(ratio); gl.setSize(W, Hh, false); cam.aspect = W / Hh; seen = [] }; new ResizeObserver(size).observe($('c')); size();
   const A = new T.Vector3(), B = new T.Vector3(); let last = 0;
   const frame = now => {
-    requestAnimationFrame(frame); if (!t0) { t0 = now; last = now } const dt = Math.min(.05, (now - last) / 1000); last = now;
+    requestAnimationFrame(frame); if (!t0) { t0 = now; last = now } const raw = Math.min(.1, (now - last) / 1000), dt = Math.min(.05, raw); last = now;
     // Skip drawing while an opaque section fills the screen
-    if (solids.some(s => { const r = s.getBoundingClientRect(); return r.top <= 0 && r.bottom >= innerHeight }) || P.portal > .45 && P.portal < 1) return;
+    if (solids.some(s => s.r.top <= 0 && s.r.bottom >= vh) || P.portal > .45 && P.portal < 1) return;
     let i = 0; secs.forEach((s, j) => { if (s.in > 0) i = j }); const c = secs[i], prev = secs[Math.max(0, i - 1)], b = c.k === 'jobs' ? 1 : ease(c.in), a = pose[prev.k](P[prev.k]), z = pose[c.k](P[c.k]);
     const m = setups[c.in > .35 || !i ? c.k : prev.k]; if (m !== mode) { mode = m; pick = null; legal = [] }
     A.set(...a[0]).lerp(B.set(...z[0]), b); const q = still ? 1 : 1 - Math.exp(-dt * 7), jump = A.distanceTo(eye) > 9 ? 1 : q; eye.lerp(A, jump); A.set(...a[1]).lerp(B.set(...z[1]), b); look.lerp(A, jump); fov = mix(fov, mix(a[2], z[2], b), jump);
@@ -97,7 +103,17 @@ if (S) {
     place(dt, now);
     trail.forEach((t, n) => { const o = mode === 'pawn' && n <= P.story * 7 - .3 ? .62 : 0; t.position.x = .5; t.position.z = 2.5 - n; t.material.opacity = mix(t.material.opacity, o, .12) });
     dots.forEach((t, n) => { const s = mode === 'puzzle' && legal[n]; if (s) { const [x, y] = at(s); t.position.x = x; t.position.z = y } t.material.opacity = s ? .42 : 0 });
-    gl.render(scene, cam);
+    // Draw only when something moved, and redo shadows only when a piece did.
+    const ps = [mode === 'full' ? 1 : lx]; for (const g of all) if (g.visible) ps.push(g.position.x, g.position.y, g.position.z, g.rotation.z);
+    const moved = differs(ps, cast); if (moved) { cast = ps; gl.shadowMap.needsUpdate = true }
+    const st = [...cam.position.toArray(), look.x, look.y, look.z, cam.fov, mx, my, on]; for (const t of trail) st.push(t.material.opacity); for (const t of dots) st.push(t.material.opacity, t.position.x, t.position.z);
+    if (moved || differs(st, seen)) { seen = st; gl.render(scene, cam) }
+    // If this device can't keep up, lower the resolution a step.
+    slow = mix(slow, raw, .04); if (++count > 90 && slow > .021 && ratio > 1) { ratio = Math.max(1, ratio * .85); count = 0; slow = 0; size() }
   };
-  requestAnimationFrame(frame);
+  // Prepare every shader, texture and shape before the lights come up, so nothing stalls mid-scroll.
+  gl.shadowMap.autoUpdate = false; gl.shadowMap.needsUpdate = true; $('c').style.opacity = 0;
+  const meshes = []; scene.traverse(o => { if (o.isMesh) { meshes.push(o); o.frustumCulled = false } }); cam.position.copy(eye); cam.lookAt(look); cam.updateProjectionMatrix();
+  const begin = () => { gl.shadowMap.needsUpdate = true; gl.render(scene, cam); for (const m of meshes) m.frustumCulled = true; $('c').style.opacity = 1; requestAnimationFrame(frame) };
+  (gl.compileAsync ? gl.compileAsync(scene, cam) : Promise.resolve()).then(begin, begin);
 }
