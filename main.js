@@ -1,9 +1,11 @@
 import { makeScene, at, name } from './scene.js';
 const $ = i => document.getElementById(i), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t), span = (p, a, b) => clamp((p - a) / (b - a));
+const tap = matchMedia('(pointer:coarse)').matches ? ['Tap', 'tap'] : ['Click', 'click'];
 const phone = () => innerWidth <= 760 || innerWidth / innerHeight < 1.25;
 
 /* ---- page parts that need no 3D ---- */
+if (tap[0] === 'Tap') $('hint').textContent = `You’re ivory. Tap a piece, then tap where it goes.`;
 $('words').innerHTML = $('words').textContent.split(' ').map(w => `<span>${w}</span>`).join(' ');
 const words = [...$('words').children], shots = [...document.querySelectorAll('.win img')];
 const caps = [['My AI tutor for Mac and web', 'I designed it and built it with AI coding tools. It remembers your goals and suggests what to study next.'], ['It draws the lesson', 'Ask about anything. It explains step by step on a whiteboard, with a voice and a quick check at the end.'], ['It points at your screen', 'Select code, a PDF or an error on your Mac. It marks exactly where to look and never clicks for you.']];
@@ -16,10 +18,11 @@ if (!still) new IntersectionObserver((es, o) => es.forEach(e => { if (!e.isInter
 
 /* ---- scroll state ---- */
 const secs = [...document.querySelectorAll('[data-s]')].map(e => ({ e, k: e.dataset.s, r: {}, in: 0 })), solids = [...document.querySelectorAll('.solid')].map(e => ({ e, r: {} })), P = {}, cards = [...document.querySelectorAll('.card')], nav = document.querySelector('nav');
-const lede = $('lede'); lede.style.cssText = 'top:auto;bottom:calc(90vh + clamp(24px,5vh,48px))';
+const lede = $('lede');
 let vh = innerHeight;
 // Positions are measured once per layout, not on every frame.
-const measure = () => { vh = innerHeight; for (const s of [...secs, ...solids]) { const r = s.e.getBoundingClientRect(); s.t = r.top + scrollY; s.h = r.height } };
+const touch = matchMedia('(pointer:coarse)').matches;
+const measure = () => { vh = document.querySelector('.say .pin').offsetHeight || innerHeight; for (const s of [...secs, ...solids]) { const r = s.e.getBoundingClientRect(); s.t = r.top + scrollY; s.h = r.height } };
 const scrollUI = y => {
   for (const s of secs) { s.r = { top: s.t - y, height: s.h }; P[s.k] = clamp(-s.r.top / Math.max(1, s.h - vh)); s.in = clamp((vh - s.r.top) / vh) }
   for (const s of solids) s.r = { top: s.t - y, bottom: s.t - y + s.h };
@@ -39,7 +42,7 @@ const ease3 = p => p < .5 ? ease(span(p, .14, .4)) / 2 : .5 + ease(span(p, .6, .
 // Follow the scroll with a little inertia, once per frame. Mouse wheels jump in steps; this glides between them.
 let sy = scrollY, shown = -1, clock = 0; measure(); scrollUI(sy);
 const relayout = () => { measure(); shown = -1 }; addEventListener('resize', relayout); new ResizeObserver(relayout).observe(document.querySelector('main')); document.fonts.ready.then(relayout);
-const glide = now => { requestAnimationFrame(glide); const dt = Math.min(.05, (now - clock) / 1000); clock = now; const d = scrollY - sy; sy = still || Math.abs(d) < .3 || Math.abs(d) > vh * 2 ? scrollY : sy + d * (1 - Math.exp(-dt * 13)); if (Math.abs(sy - shown) > .05) { shown = sy; scrollUI(sy) } };
+const glide = now => { requestAnimationFrame(glide); const dt = Math.min(.05, (now - clock) / 1000); clock = now; const d = scrollY - sy; sy = still || touch || Math.abs(d) < .3 || Math.abs(d) > vh * 2 ? scrollY : sy + d * (1 - Math.exp(-dt * 13)); if (Math.abs(sy - shown) > .05) { shown = sy; scrollUI(sy) } };
 requestAnimationFrame(glide); shots.forEach(i => i.decode?.().catch(() => {}));
 
 /* ---- the chess set ---- */
@@ -53,8 +56,8 @@ if (S) {
     hero: p => phone() ? [[0, 1.5, 13.5 - p * 2], [0, mix(3.5, 3, p), 3.5], 27] : [[mix(0, .9, p), mix(1.5, 1.4, p), mix(11.5, 10, p)], [0, mix(2.72, 2.35, p), 3.5], 27],
     say: p => [[mix(-7.6, -6.4, p), mix(2.6, 1.5, p), mix(3.4, .4, p)], [mix(.2, 0, p), .5, mix(1.2, .5, p)], phone() ? 46 : 32],
     portal: p => [[mix(-2.6, -1.9, p), 1.55, mix(7.2, 6.4, p)], [-.45, 1.05, 3.5], phone() ? 40 : 30],
-    jobs: p => [[0, 1.5, 7.4], [0, 1.62, 0], phone() ? 40 : 30],
-    story: p => phone() ? [[-3.6, 9.5, 12.5], [.3, .1, -.4], 40] : [[mix(-7.2, -6, p), mix(4.6, 5.2, p), mix(8.2, 6.8, p)], [-1.75, .7, -.4], 38],
+    jobs: p => [[0, 1.5, 7.4], [0, phone() ? 2.15 : 1.62, 0], phone() ? 40 : 30],
+    story: p => phone() ? [[-3.6, 9.5, 12.5], [.3, -.35, -.4], 41] : [[mix(-7.2, -6, p), mix(4.6, 5.2, p), mix(8.2, 6.8, p)], [-1.75, .7, -.4], 38],
     play: p => phone() ? [[0, 19, 13], [0, 0, .9], Math.atan(Math.max(.235 / cam.aspect, .32)) * 360 / Math.PI] : [[-1.6, 11.2, 9.2], [-1.6, 0, -.05], 35],
   };
   const setups = { hero: 'full', say: 'full', portal: 'full', jobs: 'rook', story: 'pawn', play: 'puzzle' };
@@ -64,7 +67,7 @@ if (S) {
   const target = (g, mode) => { // where a piece belongs right now: [x, y, z] or null when it is off the board
     const id = g.userData.id;
     if (mode === 'full') { const [x, z] = at(start[id]); return [x, 0, z] }
-    if (mode === 'rook') return id === 'wh' ? [mix(-3.5, 3.5, ease3(P.jobs)) * (phone() ? .24 : .57), 0, 1.2] : null;
+    if (mode === 'rook') return id === 'wh' ? [mix(-3.5, 3.5, ease3(P.jobs)) * (phone() ? Math.min(.24, .42 * innerWidth / innerHeight) : .57), 0, 1.2] : null;
     if (mode === 'pawn') { const q = P.story * 7, n = Math.min(6, Math.floor(q)), f = n < 6 ? ease(span(q - n, .72, 1)) : 0, r = Math.min(6, n + f), queen = P.story > .9; if (id === (queen ? 'wd' : 'wpe')) return [.5, Math.sin(f * Math.PI) * .22, 2.5 - r]; return null }
     const s = pz[id]; if (!s) return null; const [x, z] = at(s); return [x, 0, z];
   };
@@ -83,10 +86,10 @@ if (S) {
     if (k === 'K') for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const t = sq(f + a, r + b); if ((a || b) && ok(t) && t[1] !== '2') out.push(t) }
     if (k === 'P') { const t = sq(f, r + 1); if (!o[t]) { out.push(t); const u = sq(f, r + 2); if (r === 2 && !o[u]) out.push(u) } } return out };
   const go = (id, to) => { const from = pz[id]; pz[id] = to; pick = null; legal = []; if (id === 'wa' && to === 'e8') { solved = 1; $('hint').textContent = 'Checkmate. The red king can’t escape, because his own pawns block him.'; $('solve').textContent = 'Play again' } else { $('hint').textContent = 'Not mate. The red king is still safe. Try again.'; setTimeout(() => { if (!solved) pz = puzzle() }, 900) } };
-  $('solve').onclick = e => { e.stopPropagation(); if (solved) { solved = 0; pz = puzzle(); $('hint').textContent = 'You’re ivory. Click a piece, then click where it goes.'; $('solve').textContent = 'Show me' } else { pz = puzzle(); go('wa', 'e8') } };
+  $('solve').onclick = e => { e.stopPropagation(); if (solved) { solved = 0; pz = puzzle(); $('hint').textContent = `You’re ivory. ${tap[0]} a piece, then ${tap[1]} where it goes.`; $('solve').textContent = 'Show me' } else { pz = puzzle(); go('wa', 'e8') } };
   const ray = new T.Raycaster(), plane = new T.Plane(new T.Vector3(0, 1, 0), 0), hit = new T.Vector3();
   const aim = e => { ray.setFromCamera(new T.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / $('c').clientHeight * 2), cam); const m = ray.intersectObjects(all.filter(g => g.visible), true)[0]; if (m) { let g = m.object; while (!g.userData.id) g = g.parent; if (pz[g.userData.id]) return pz[g.userData.id] } if (!ray.ray.intersectPlane(plane, hit) || Math.abs(hit.x) > 4 || Math.abs(hit.z) > 4) return null; return name(clamp(Math.floor(hit.x) + .5, -3.5, 3.5), clamp(Math.floor(hit.z) + .5, -3.5, 3.5)) };
-  $('board').addEventListener('click', e => { if (solved || e.target.closest('a,button')) return; const s = aim(e), id = s && occ()[s]; if (pick && legal.includes(s)) return go(pick, s); if (id && id[0] === 'w') { pick = id; legal = moves(id); $('hint').textContent = 'Now click one of the lit squares.' } else { pick = null; legal = []; $('hint').textContent = 'You’re ivory. Click a piece, then click where it goes.' } });
+  $('board').addEventListener('click', e => { if (solved || e.target.closest('a,button')) return; const s = aim(e), id = s && occ()[s]; if (pick && legal.includes(s)) return go(pick, s); if (id && id[0] === 'w') { pick = id; legal = moves(id); $('hint').textContent = `Now ${tap[1]} one of the lit squares.` } else { pick = null; legal = []; $('hint').textContent = `You’re ivory. ${tap[0]} a piece, then ${tap[1]} where it goes.` } });
 
   let W = 0, Hh = 0, ratio = Math.min(devicePixelRatio || 1, small ? 1.5 : 1.6), slow = 0, count = 0, seen = [], cast = []; const size = () => { const c = $('c'); W = c.clientWidth; Hh = c.clientHeight; gl.setPixelRatio(ratio); gl.setSize(W, Hh, false); cam.aspect = W / Hh; seen = [] }; new ResizeObserver(size).observe($('c')); size();
   const A = new T.Vector3(), B = new T.Vector3(); let last = 0;
