@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Toxirjon Atabayev</title>
+<meta name="claude:search" content="Interactive portfolio website of an AI student in Urgench, Uzbekistan, told through a realistic 3D chess set in ivory and deep red. The camera moves through the board as the visitor scrolls: projects with real screenshots, jobs followed by a sliding rook, a year by year story told by a pawn, and a mate in one to solve. Also: personal site, CV site, chess portfolio.">
+<style>
+@font-face{font-family:Bodoni;src:url(bodoni.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:Sans;src:url(sans.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{color-scheme:dark;--k:#0b0908;--i:#efe4d0;--r:#8e0c15;--pad:max(20px,4.5vw)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--k);color:var(--i);font:18px/1.5 Sans,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}h1,h2,h3,.big{font-family:Bodoni,Didot,Georgia,serif;font-weight:500;line-height:.98;letter-spacing:-.025em;text-wrap:balance;font-variation-settings:"opsz" 30}.big,.name{font-variation-settings:"opsz" 96!important}
+h2{font-size:clamp(42px,7vw,112px)}h3{font-size:clamp(34px,4.6vw,72px)}p{max-width:46ch}
+a{color:inherit;text-underline-offset:6px;text-decoration-thickness:1px}a:hover{text-decoration-thickness:2px}
+button{font:inherit;color:inherit;cursor:pointer}img{display:block;max-width:100%}
+:focus-visible{outline:2px solid currentColor;outline-offset:5px}
+.btn{display:inline-flex;align-items:center;min-height:50px;padding:0 26px;border:1px solid currentColor;border-radius:99px;background:none;text-decoration:none;font-weight:600;transition:background .2s,color .2s}.btn:hover{background:var(--i);color:var(--k)}
+.go{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center}
+#c{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;z-index:1;pointer-events:none}
+section{position:relative}.pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.over{position:relative;z-index:2}.solid{position:relative;z-index:3}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+nav{position:fixed;z-index:9;inset:0 0 auto;display:flex;gap:clamp(16px,2.6vw,36px);padding:18px var(--pad);font-size:16px;color:var(--i);transition:color .3s,transform .3s}nav.off{transform:translateY(-110%)}nav:focus-within{transform:none}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}nav a{text-decoration:none;padding-block:9px}nav a:hover{text-decoration:underline}nav a:first-child{margin-right:auto;font-weight:600}
+.hero{height:190vh}.hero .pin{z-index:0;display:flex;justify-content:center}
+.hero .name{font-size:min(33.5vw,66vh);line-height:.74;letter-spacing:-.045em;margin-top:clamp(84px,15vh,150px);white-space:nowrap;will-change:transform;user-select:none}
+#me{position:absolute;z-index:1;bottom:0;left:50%;height:min(82vh,78vw);width:auto;max-width:none;transform:translateX(-49%);filter:contrast(1.06) saturate(.82) brightness(.95);will-change:transform;animation:lit 1.8s .3s both ease-out}@keyframes lit{from{opacity:0;filter:brightness(0)}}
+.lede{position:absolute;z-index:2;left:var(--pad);right:var(--pad);bottom:clamp(24px,5vh,48px);display:flex;justify-content:space-between;align-items:flex-end;gap:16px 40px;text-shadow:0 0 24px #000,0 0 6px #000}
+.hero::after{content:"";position:fixed;z-index:1;inset:auto 0 0;height:44vh;opacity:var(--h,1);background:linear-gradient(transparent,#0b0908e6 62%,#0b0908);pointer-events:none}.lede p{max-width:30ch;font-size:clamp(17px,1.45vw,21px)}
+@media(max-width:760px),(max-aspect-ratio:5/4){.hero .name{font-size:min(33vw,44vh);margin-top:max(74px,13vh)}#me{height:min(72vh,150vw)}.lede{flex-direction:column;align-items:flex-start}nav{font-size:15px;gap:15px}}
+</style>
+<nav aria-label="Main"><a href="#top">Tohir Atabayev</a><a href="#work">Work</a><a href="#jobs">Jobs</a><a href="#story">Story</a><a href="#contact">Contact</a></nav>
+<canvas id="c" aria-hidden="true"></canvas>
+<main>
+<section class="hero" id="top" data-s="hero"><div class="pin"><h1 class="name" id="name" aria-label="Toxirjon Atabayev, Tohir">TOHIR</h1><img id="me" src="me.webp" width="1024" height="1223" alt="Toxirjon Atabayev in a dark suit and tie"></div><div class="lede" id="lede" style="top:auto;position:absolute;bottom:auto;transform:translateY(-100%)"><p>I’m Toxirjon Atabayev, an AI student and builder in Urgench, Uzbekistan.</p><p>Looking for research programs and internships.</p></div></section>
+
+<style>
+.say{height:260vh}.say .pin{display:flex;align-items:center;padding:90px var(--pad) 40px;background:linear-gradient(90deg,#0b0908e0,#0b0908b0 42%,transparent 74%)}.say p{max-width:19ch;font:500 clamp(22px,min(5.1vw,8.2vh),82px)/1.08 Bodoni,Didot,serif;letter-spacing:-.02em;text-shadow:0 0 40px #0b0908,0 0 14px #0b0908}.say span{opacity:var(--o,1)}
+</style>
+<section class="say over" data-s="say"><div class="pin"><p id="words">I study artificial intelligence on a full grant. I build tools that help people learn, and I animate histories that never happened. Off the screen, it’s chess and football.</p></div></section>
+
+<style>
+.portal{height:480vh}.portal .t{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 var(--pad);font-size:clamp(50px,10.4vw,180px);z-index:1;will-change:transform}.portal .t span{will-change:transform;display:block}
+.win{position:absolute;inset:0;z-index:2;background:#000;overflow:hidden;transform:scale(.27);will-change:transform;box-shadow:0 40px 160px #000}.win img{position:absolute;inset:68px 0 auto;width:100%;height:calc(78% - 68px);object-fit:cover;object-position:0 0;transition:opacity .5s}
+.cap{position:absolute;inset:78% 0 0;display:flex;align-items:center;justify-content:space-between;gap:12px 40px;padding:0 var(--pad);background:var(--k);border-top:1px solid #3a332c}.cap .go{flex:none}.cap b{font:500 clamp(24px,3vw,46px)/1.05 Bodoni,serif;letter-spacing:-.015em;display:block}.cap p{color:#cfc4b2;font-size:17px;margin-top:6px;max-width:60ch}
+@media(max-width:760px),(max-aspect-ratio:5/4){.win img{height:calc(56% - 68px);object-position:14% 0}.cap{inset:56% 0 0;flex-direction:column;align-items:flex-start;justify-content:center}.portal .t{flex-direction:column;justify-content:space-between;align-items:flex-start;padding-block:12vh}.portal .t span+span{align-self:flex-end}}
+</style>
+<section class="portal over" id="work" data-s="portal"><div class="pin"><h2 class="t big" aria-label="Companion"><span id="tl">Compa</span><span id="tr">nion</span></h2>
+<div class="win" id="win"><img src="app1.jpg" alt="Companion home page with goals, quiz average and recommended topics"><img src="app2.jpg" alt="Companion teaching how a neural network trains, with a diagram of the loop"><img src="app3.jpg" alt="Companion marking four places on a screenshot of Python code">
+<div class="cap"><div><b id="ct">My AI tutor for Mac and web</b><p id="cp">I designed it and built it with AI coding tools. It remembers your goals and suggests what to study next.</p></div><div class="go"><a class="btn" href="https://companion-nine-nu.vercel.app">Open it</a><a href="https://github.com/AtabayevTohir/companion">Code</a></div></div></div></div></section>
+
+<style>
+.made{background:var(--i);color:var(--k);padding:clamp(90px,14vh,160px) var(--pad) clamp(90px,16vh,180px)}.made>h2{margin-bottom:clamp(40px,8vh,90px)}
+.card{position:sticky;top:calc(76px + var(--n)*18px);min-height:min(74vh,720px);border-radius:26px;overflow:hidden;margin-bottom:12vh;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);color:#fff;transform-origin:50% 0;box-shadow:0 -14px 40px #0b090826}
+.card:last-child{margin-bottom:0}.txt{padding:clamp(24px,3.6vw,56px);display:flex;flex-direction:column;justify-content:space-between;gap:28px;align-items:flex-start}.txt p{font-size:18px;margin-top:18px}.card .btn:hover{background:#fff;color:#111}
+.atlas{background:#22376b}.reel{position:relative;min-height:340px;overflow:hidden}.reel a{position:absolute;display:block;border-radius:14px;overflow:hidden;box-shadow:0 18px 50px #0007;transition:transform .5s cubic-bezier(.2,.8,.2,1)}.reel img{width:100%}
+.reel a:nth-child(1){width:86%;left:9%;top:8%;transform:rotate(-2.5deg)}.reel a:nth-child(2){width:62%;right:-6%;bottom:-4%;transform:rotate(4deg)}.reel a:nth-child(3){width:25%;left:5%;bottom:-9%;transform:rotate(-7deg)}.reel a:nth-child(4){width:23%;left:31%;bottom:-14%;transform:rotate(5deg)}.reel a:hover{transform:rotate(0) scale(1.05);z-index:2}
+.bot{background:#17212b}.chat{display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:clamp(20px,3vw,44px);background:#0e1621;font-size:16px;line-height:1.4}.msgs{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;overflow:hidden;min-height:260px}.msgs p{padding:11px 15px;border-radius:14px 14px 14px 4px;background:#202e3c;align-self:flex-start;white-space:pre-line;max-width:34ch}.msgs p.me{background:#2b5278;align-self:flex-end;border-radius:14px 14px 4px}.keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.keys button{background:#202e3c;border:0;border-radius:9px;min-height:46px;padding:8px}.keys button:hover{background:#2c3e50}
+.fay{background:#e58f2c;color:#1b0f02}.count{display:grid;place-items:center;padding:20px;overflow:hidden}.count b{font-size:clamp(90px,17vw,290px);letter-spacing:-.05em}.fay h3+p{max-width:38ch}
+@media(max-width:860px){.card{grid-template-columns:minmax(0,1fr);position:relative;top:0;margin-bottom:22px}.reel{min-height:74vw}.count{padding-bottom:40px}}
+</style>
+<section class="made solid"><h2>Other things I’ve made</h2>
+<article class="card atlas" style="--n:0"><div class="txt"><div><h3>Alternate Atlas</h3><p>My animated history channel. In the newest video, eight empires share one island and only one can win.</p></div><a class="btn" href="https://www.youtube.com/@AlternateAtlasTV">Watch the channel</a></div>
+<div class="reel"><a href="https://www.youtube.com/watch?v=RG3kkYvnxUo"><img src="empires.jpg" alt="I Put 8 Empires on One Island: a smug Napoleon and a shocked Alexander"></a><a href="https://www.youtube.com/watch?v=zkE0g1YpipM"><img src="shah.jpg" alt="The Empire That Could Have Stopped Genghis Khan: a waving shah"></a><a href="https://www.youtube.com/shorts/jogKAU29aOo"><img src="alexander.jpg" alt="Alexander vs Napoleon: Alexander on a black horse"></a><a href="https://www.youtube.com/shorts/4d1MQDZGeO8"><img src="khan.jpg" alt="Genghis Khan Sent a Shopping Trip: a ruler in a white turban"></a></div></article>
+<article class="card bot" style="--n:1"><div class="txt"><div><h3>Student bot</h3><p>A Telegram bot that keeps your deadlines, reminds you every morning and answers study questions. Press its buttons. This copy uses sample tasks.</p></div></div>
+<div class="chat"><div class="msgs" id="msgs" aria-live="polite"><p>Hi! I’m your Student Assistant Bot.
+Use the buttons below to get started.</p></div><div class="keys" id="keys"><button>My tasks</button><button>Report</button><button>Mark done</button><button>Morning reminder</button></div></div></article>
+<article class="card fay" style="--n:2"><div class="txt"><div><h3>Views in two months</h3><p>In 2023 my brother and I started a BeamNG gaming channel. We made and edited 20 videos, passed 1,000 subscribers and qualified for monetization.</p></div></div><div class="count"><b class="big" id="count">300K</b></div></article></section>
+
+<style>
+.jobs{height:460vh}.track{display:flex;height:100%;will-change:transform;width:max-content}.job{width:100vw;padding:clamp(90px,15vh,150px) var(--pad) 0;flex:none}.job .big{font-size:clamp(90px,min(23vw,40vh),390px);line-height:.8;letter-spacing:-.05em;display:block}.job div{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:14px 48px;margin-top:clamp(16px,3vh,34px);align-items:start;text-shadow:0 0 18px #0b0908,0 0 6px #0b0908}.job h3{font-size:clamp(28px,3.3vw,54px)}.job p{font-size:clamp(16px,1.35vw,20px)}.job p+p{color:#cfc4b2;margin-top:8px}
+@media(max-width:760px),(max-aspect-ratio:5/4){.job div{grid-template-columns:minmax(0,1fr)}.job .big{font-size:min(42vw,28vh)}}
+</style>
+<section class="jobs over" id="jobs" data-s="jobs"><div class="pin"><div class="track" id="track">
+<article class="job"><span class="big">15+</span><div><h3>children learning English with me</h3><section><p>Private tutor for ages 6 to 12.</p><p>September 2026 to now</p></section></div></article>
+<article class="job"><span class="big">120+</span><div><h3>law firms I did marketing for</h3><section><p>Google Business Profiles, review replies, WordPress articles with SEO, and HubSpot, supporting my brother’s work.</p><p>March to July 2026</p></section></div></article>
+<article class="job"><span class="big">150+</span><div><h3>websites I tracked every week</h3><section><p>I spotted new pages, removed pages, contact changes and redesigns, then sorted and reported each one, supporting my brother’s work.</p><p>September 2024 to November 2025</p></section></div></article></div></div></section>
+
+<style>
+.story{height:820vh}.story .pin{padding:clamp(90px,15vh,150px) var(--pad) clamp(28px,6vh,60px);display:flex;flex-direction:column;justify-content:space-between}
+.year{display:flex;font-size:clamp(72px,min(17vw,31vh),280px);line-height:1;flex:none;height:1em;overflow:hidden;letter-spacing:-.04em;font-feature-settings:"lnum"}.year i{font-style:normal;display:block;height:1em;overflow:hidden}.year i>span{display:block;transition:transform .7s cubic-bezier(.3,.9,.2,1)}.year i b{display:block;height:1em;font-weight:500}
+.evs{position:relative;min-height:200px;max-width:min(520px,25vw)}@media(max-width:760px),(max-aspect-ratio:5/4){.evs{max-width:none}.story .pin{background:linear-gradient(transparent 56%,#0b0908f2 76%)}.play .pin{background:linear-gradient(transparent 58%,#0b0908f2 78%)}}.ev{position:absolute;inset:auto 0 0;opacity:0;visibility:hidden;transform:translateY(16px);transition:.45s}.ev.on{opacity:1;visibility:visible;transform:none}.ev h3{font-size:clamp(30px,3.4vw,54px);margin-bottom:12px;text-shadow:0 0 20px #0b0908}.ev p{text-shadow:0 0 14px #0b0908}
+</style>
+<section class="story over" id="story" data-s="story"><div class="pin"><div class="year big" id="year" aria-hidden="true"></div><div class="evs" id="evs">
+<article class="ev on"><h3><span class="sr">2021: </span>Into a specialized school</h3><p>I left my ordinary school for a specialized boarding school in Shovot.</p></article>
+<article class="ev"><h3><span class="sr">2022: </span>Back to the city</h3><p>I moved to Urgench City Specialized School No. 1, much closer to home.</p></article>
+<article class="ev"><h3><span class="sr">2023: </span>First real audience</h3><p>The YouTube channel with my brother took off.</p></article>
+<article class="ev"><h3><span class="sr">2024: </span>IELTS 7.0</h3><p>Level C1, with 8.5 in listening. I also started my first web research work.</p></article>
+<article class="ev"><h3><span class="sr">2025: </span>A full grant</h3><p>SAT 1340 with 780 in Math, offers from seven universities, and a 100% grant to study AI at Al-Khwarizmi University.</p></article>
+<article class="ev"><h3><span class="sr">2026: </span>Building</h3><p>Companion went live, my team reached a hackathon final, and Alternate Atlas began.</p></article>
+<article class="ev"><h3><span class="sr">2029: </span>Degree</h3><p>Six moves, and a pawn becomes a queen. My bachelor’s ends in 2029.</p></article></div></div></section>
+
+<style>
+.play{height:150vh}.play .pin{display:flex;flex-direction:column;justify-content:space-between;padding:clamp(84px,12vh,120px) var(--pad) clamp(24px,5vh,48px);cursor:pointer;touch-action:pan-y}.play h2{font-size:clamp(34px,min(7vw,11vh),116px);max-width:4.2ch}.play .bar{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 40px;flex-wrap:wrap;text-shadow:0 0 14px #0b0908}.play .bar p{max-width:34ch;min-height:3em}@media(min-width:761px) and (min-aspect-ratio:5/4){.play .bar{flex-direction:column;align-items:flex-start;max-width:23vw}}@media(max-width:760px),(max-aspect-ratio:5/4){.play h2{max-width:none}}
+</style>
+<section class="play over" id="play" data-s="play"><div class="pin" id="board"><h2>Mate in one</h2><div class="bar"><p id="hint" role="status">You’re ivory. Click a piece, then click where it goes.</p><div class="go"><button class="btn" id="solve">Show me</button><a href="https://www.chess.com/member/Atabayev_Tokhir">Play me on Chess.com</a></div></div></div></section>
+
+<style>
+@media(max-height:520px){.say .pin{padding-block:64px 10px}.job{padding-top:60px}.job div{margin-top:10px;max-width:none}.job section{margin-left:9vw}.job p{font-size:14px}.story .pin,.play .pin{padding-block:60px 14px}.evs{min-height:110px}.play .bar{gap:8px}.play .bar p{min-height:0;font-size:15px}.lede p{font-size:15px}.win img{height:calc(70% - 58px);top:58px}.cap{inset:70% 0 0}.cap p{font-size:14px}}
+#contact{background:var(--r);color:var(--i);padding:clamp(100px,18vh,200px) var(--pad) 0;overflow:hidden}#contact h2{max-width:14ch}.mail{display:inline-block;margin:clamp(34px,6vh,70px) 0 26px;font:500 clamp(23px,4.4vw,70px)/1.1 Bodoni,serif;letter-spacing:-.02em;overflow-wrap:anywhere}#contact .btn:hover{background:var(--i);color:var(--r)}.foot{font-size:33.5vw;line-height:.74;letter-spacing:-.045em;text-align:center;margin:clamp(70px,13vh,150px) -4.5vw -7vw;color:#6b070e;white-space:nowrap;user-select:none}
+</style>
+<section class="solid" id="contact"><h2>I want a research place or an internship in AI</h2><a class="mail" href="mailto:tohiratabayev7@gmail.com">tohiratabayev7@gmail.com</a><div class="go"><button class="btn" id="copy">Copy email</button><a href="https://github.com/AtabayevTohir">GitHub</a><a href="https://t.me/Atabaev_Tohir">Telegram</a><span id="said" role="status"></span></div><div class="big foot" aria-hidden="true">TOHIR</div></section>
+</main>
+<script type="module" src="main.js"></script>
+</body>
+</html>
